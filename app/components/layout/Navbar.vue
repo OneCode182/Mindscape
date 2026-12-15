@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+defineOptions({ name: 'LayoutNavbar' });
+
 defineProps({
 	isText: {
 		type: Boolean,

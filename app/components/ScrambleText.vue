@@ -21,7 +21,7 @@ const charset = 'abcdefghijklmnopqrstuvwxyz1234567890';
 let timer: number | undefined;
 let animationId = 0;
 
-const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
+const normalize = (value: string) => value.replaceAll(/\s+/gu, ' ').trim();
 
 const syncSourceText = () => {
 	if (hasLabel.value || !source.value) return;
@@ -40,7 +40,7 @@ const randomCharacter = () => {
 };
 
 const isScrambleable = (character: string) =>
-	/[a-z0-9áéíóúüñ]/i.test(character);
+	/[a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ]/u.test(character);
 
 const stopScrambling = () => {
 	animationId += 1;

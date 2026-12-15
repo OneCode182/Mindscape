@@ -14,7 +14,7 @@ type MetaPage = {
 	summary?: string;
 };
 
-const { page, isWriting } = defineProps<{
+const props = defineProps<{
 	page: MetaPage;
 	isWriting: boolean;
 }>();
@@ -23,31 +23,31 @@ const route = useRoute();
 const { link, seo, profile } = useAppConfig();
 
 const pageSEO = computed(() => ({
-	title: isWriting
-		? page.title || page.name
-		: page.title || page.name || seo.title,
-	description: isWriting
-		? page.description || page.summary
-		: page.description || page.summary || seo.description,
+	title: props.isWriting
+		? props.page.title || props.page.name
+		: props.page.title || props.page.name || seo.title,
+	description: props.isWriting
+		? props.page.description || props.page.summary
+		: props.page.description || props.page.summary || seo.description,
 }));
 
 const getTitleTemplate = (title: string | undefined) => {
 	if (route.path === '/') return title || `${seo.title}`;
-	if (isWriting) return title ?? null;
+	if (props.isWriting) return title ?? null;
 	return `${title} | ${seo.title}`;
 };
 
 useSeoMeta({
 	ogSiteName: seo.title,
-	ogTitle: pageSEO.value.title,
-	ogDescription: pageSEO.value.description,
-	ogType: isWriting ? 'article' : 'website',
+	ogTitle: () => pageSEO.value.title,
+	ogDescription: () => pageSEO.value.description,
+	ogType: () => (props.isWriting ? 'article' : 'website'),
 	ogUrl: seo.url,
 	author: profile.name,
-	title: pageSEO.value.title,
-	description: pageSEO.value.description,
-	twitterTitle: pageSEO.value.title,
-	twitterDescription: pageSEO.value.description,
+	title: () => pageSEO.value.title,
+	description: () => pageSEO.value.description,
+	twitterTitle: () => pageSEO.value.title,
+	twitterDescription: () => pageSEO.value.description,
 	twitterCard: 'summary_large_image',
 	ogImage: 'https://canvas.hrcd.fr/og.png',
 	ogImageType: 'image/png',
@@ -59,7 +59,7 @@ useSeoMeta({
 });
 
 useHead({
-	title: pageSEO.value.title,
+	title: () => pageSEO.value.title,
 	titleTemplate: getTitleTemplate,
 	meta: [
 		{ name: 'viewport', content: 'width=device-width, initial-scale=1.0' },

@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import type { Collections } from '@nuxt/content';
 
+defineOptions({ name: 'ArticleDetailPage' });
+
 const route = useRoute();
 const { locale, t, localeProperties } = useI18n();
 const { activeKey, handleClick, handlePointerDown } = useTouchHoverNavigation();
