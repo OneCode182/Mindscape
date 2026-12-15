@@ -1,0 +1,256 @@
+diff --git a/dist/get-diff-files-VGKNcTRO.mjs b/dist/get-diff-files-VGKNcTRO.mjs
+index 511f3962fecc67dc13aa54bf2499cfc63aad4c52..faedafabd36b39f50a5658e09fac102260648e10 100644
+--- a/dist/get-diff-files-VGKNcTRO.mjs
++++ b/dist/get-diff-files-VGKNcTRO.mjs
+@@ -3,10 +3,12 @@ import { createRequire } from "node:module";
+ import path from "node:path";
+ import fs from "node:fs";
+ import { spawn, spawnSync } from "node:child_process";
++import { ESLint } from "eslint";
++import vuePlugin from "eslint-plugin-vue";
+ 
+ //#region src/constants.ts
+ /** Regex for source files we care about */
+-const SOURCE_FILE_PATTERN = /\.(vue|js|ts|jsx|tsx|mjs|cjs)$/;
++const SOURCE_FILE_PATTERN = /\.(?:vue|[cm]?[jt]s|[jt]sx)$/;
+ /** Regex for Vue SFC files */
+ const VUE_FILE_PATTERN = /\.vue$/;
+ /** Maximum buffer size for git ls-files (10 MB) */
+@@ -174,7 +176,12 @@ const formatFrameworkName = (framework) => FRAMEWORK_DISPLAY_NAMES[framework];
+ */
+ const discoverProject = (rootDirectory) => {
+ 	const allDeps = collectAllDependencies(readPackageJson(path.join(rootDirectory, "package.json")));
+-	const vueVersion = allDeps.vue ?? null;
++	let vueVersion = allDeps.vue ?? null;
++	if (!vueVersion && allDeps.nuxt) {
++		const projectRequire = createRequire(path.join(rootDirectory, "package.json"));
++		const nuxtRequire = createRequire(projectRequire.resolve("nuxt/package.json"));
++		vueVersion = nuxtRequire("vue/package.json").version;
++	}
+ 	const framework = detectFramework(rootDirectory, allDeps);
+ 	const hasTypeScript = fs.existsSync(path.join(rootDirectory, "tsconfig.json"));
+ 	const hasPinia = !!allDeps.pinia;
+@@ -342,11 +349,8 @@ const parseRuleCode = (code) => {
+ 		rule: match[2]
+ 	};
+ };
+-const resolveOxlintBinary = () => {
+-	const oxlintMainPath = esmRequire.resolve("oxlint");
+-	const oxlintPackageDirectory = path.resolve(path.dirname(oxlintMainPath), "..");
+-	return path.join(oxlintPackageDirectory, "bin", "oxlint");
+-};
++const resolveOxlintBinary = () =>
++	path.join(path.dirname(esmRequire.resolve("oxlint/package.json")), "bin", "oxlint");
+ const resolveDiagnosticCategory = (plugin, rule) => {
+ 	return RULE_CATEGORY_MAP[`${plugin}/${rule}`] ?? PLUGIN_CATEGORY_MAP[plugin] ?? CATEGORIES.OTHER;
+ };
+@@ -357,14 +361,12 @@ const spawnOxlint = (args, rootDirectory, nodeBinaryPath) => new Promise((resolv
+ 	child.stdout.on("data", (buffer) => stdoutBuffers.push(buffer));
+ 	child.stderr.on("data", (buffer) => stderrBuffers.push(buffer));
+ 	child.on("error", (error) => reject(/* @__PURE__ */ new Error(`Failed to run oxlint: ${error.message}`)));
+-	child.on("close", () => {
++	child.on("close", (status, signal) => {
+ 		const output = Buffer.concat(stdoutBuffers).toString("utf-8").trim();
+-		if (!output) {
+-			const stderrOutput = Buffer.concat(stderrBuffers).toString("utf-8").trim();
+-			if (stderrOutput) {
+-				reject(/* @__PURE__ */ new Error(`Failed to run oxlint: ${stderrOutput}`));
+-				return;
+-			}
++		if (!output || (status !== 0 && status !== 1)) {
++			const stderr = Buffer.concat(stderrBuffers).toString("utf-8").trim();
++			reject(new Error(`Oxlint failed (${signal ?? status}): ${stderr || output}`));
++			return;
+ 		}
+ 		resolve(output);
+ 	});
+@@ -377,8 +379,9 @@ const parseOxlintOutput = (stdout) => {
+ 	} catch {
+ 		throw new Error(`Failed to parse oxlint output: ${stdout.slice(0, ERROR_PREVIEW_LENGTH_CHARS)}`);
+ 	}
+-	return output.diagnostics.filter((d) => d.code && d.filename).map((d) => {
+-		const { plugin, rule } = parseRuleCode(d.code);
++	return output.diagnostics.map((d) => {
++		if (!d.filename) throw new Error(`Oxlint failed: ${d.message}`);
++		const { plugin, rule } = parseRuleCode(d.code || "parse-error");
+ 		const primaryLabel = d.labels[0];
+ 		return {
+ 			filePath: d.filename,
+@@ -413,7 +416,7 @@ const runOxlint = async (rootDirectory, hasTypeScript, framework, includePaths,
+ 		"pedantic"
+ 	];
+ 	if (hasTypeScript) args.push("-D", "typescript");
+-	if (includePaths && includePaths.length > 0) args.push(...includePaths);
++	if (includePaths && includePaths.length > 0) args.push("--no-ignore", "--", ...includePaths);
+ 	else args.push(".");
+ 	return parseOxlintOutput(await spawnOxlint(args, rootDirectory, nodeBinaryPath));
+ };
+@@ -450,103 +453,38 @@ const VUE_RULE_CATEGORY_MAP = {
+ 	"vue/no-reserved-component-names": CATEGORIES.BEST_PRACTICES,
+ 	"vue/html-has-lang": CATEGORIES.ACCESSIBILITY
+ };
+-const ESLINT_FLAT_CONFIG = `
+-import vuePlugin from "eslint-plugin-vue";
+-import vueParser from "vue-eslint-parser";
+-
+-export default [
+-  {
+-    files: ["**/*.vue"],
+-    languageOptions: {
+-      parser: vueParser,
+-    },
+-    plugins: {
+-      vue: vuePlugin,
+-    },
+-    rules: {
+-      // Essential rules (errors)
+-      ...vuePlugin.configs["flat/essential"].reduce((acc, cfg) => ({ ...acc, ...(cfg.rules || {}) }), {}),
+-      // Strongly recommended (warnings)
+-      ...vuePlugin.configs["flat/strongly-recommended"].reduce((acc, cfg) => ({ ...acc, ...(cfg.rules || {}) }), {}),
+-      // Recommended (warnings)
+-      ...vuePlugin.configs["flat/recommended"].reduce((acc, cfg) => ({ ...acc, ...(cfg.rules || {}) }), {}),
+-    },
+-  },
+-];
+-`;
+-/**
+-* Run ESLint with eslint-plugin-vue to check template-level issues in .vue files.
+-* Uses the JSON formatter for machine-readable output.
+-*/
+ const runEslintVue = async (rootDirectory, includePaths) => {
+-	const configPath = path.join(rootDirectory, ".vue-doctor-eslint.config.mjs");
+-	fs.writeFileSync(configPath, ESLINT_FLAT_CONFIG, "utf-8");
+-	try {
+-		const args = [
+-			"npx",
+-			"--yes",
+-			"eslint",
+-			"--no-eslintrc",
+-			"--config",
+-			configPath,
+-			"--format",
+-			"json",
+-			"--no-error-on-unmatched-pattern"
+-		];
+-		if (includePaths && includePaths.length > 0) args.push(...includePaths);
+-		else args.push(".");
+-		return parseEslintOutput(await spawnEslint(args, rootDirectory));
+-	} finally {
+-		try {
+-			fs.unlinkSync(configPath);
+-		} catch {}
+-	}
+-};
+-const spawnEslint = (args, cwd) => new Promise((resolve, reject) => {
+-	const child = spawn(args[0], args.slice(1), {
+-		cwd,
+-		shell: true
+-	});
+-	const stdoutBuffers = [];
+-	const stderrBuffers = [];
+-	child.stdout.on("data", (buf) => stdoutBuffers.push(buf));
+-	child.stderr.on("data", (buf) => stderrBuffers.push(buf));
+-	child.on("error", (error) => reject(/* @__PURE__ */ new Error(`Failed to run ESLint: ${error.message}`)));
+-	child.on("close", () => {
+-		resolve(Buffer.concat(stdoutBuffers).toString("utf-8").trim());
++	const files = includePaths?.filter((file) => VUE_FILE_PATTERN.test(file)) ?? ["**/*.vue"];
++	if (files.length === 0) return [];
++
++	const projectRequire = createRequire(path.join(rootDirectory, "package.json"));
++	const parser = projectRequire("@typescript-eslint/parser");
++	const eslint = new ESLint({
++		cwd: rootDirectory,
++		overrideConfigFile: true,
++		globInputPaths: includePaths === undefined,
++		ignore: false,
++		overrideConfig: [
++			...vuePlugin.configs["flat/recommended"],
++			{ files: ["**/*.vue"], languageOptions: { parserOptions: { parser } } }
++		]
+ 	});
+-});
+-const parseEslintOutput = (stdout) => {
+-	if (!stdout) return [];
+-	let entries;
+-	try {
+-		entries = JSON.parse(stdout);
+-	} catch {
+-		const jsonStart = stdout.indexOf("[");
+-		if (jsonStart === -1) return [];
+-		try {
+-			entries = JSON.parse(stdout.slice(jsonStart));
+-		} catch {
+-			console.error(`Failed to parse ESLint output: ${stdout.slice(0, ERROR_PREVIEW_LENGTH_CHARS)}`);
+-			return [];
+-		}
+-	}
+-	const diagnostics = [];
+-	for (const entry of entries) for (const msg of entry.messages) {
+-		if (!msg.ruleId) continue;
+-		diagnostics.push({
+-			filePath: entry.filePath,
++
++	const results = await eslint.lintFiles(files);
++	return results.flatMap(({ filePath, messages }) => messages.map((message) => {
++		const rule = message.ruleId ?? "parse-error";
++		return {
++			filePath,
+ 			plugin: "eslint-plugin-vue",
+-			rule: msg.ruleId,
+-			severity: msg.severity === 2 ? "error" : "warning",
+-			message: msg.message,
+-			help: VUE_RULE_CATEGORY_MAP[msg.ruleId] ? `See eslint-plugin-vue docs for ${msg.ruleId}` : "",
+-			line: msg.line,
+-			column: msg.column,
+-			category: VUE_RULE_CATEGORY_MAP[msg.ruleId] ?? CATEGORIES.OTHER
+-		});
+-	}
+-	return diagnostics;
++			rule,
++			severity: message.severity === 2 ? "error" : "warning",
++			message: message.message,
++			help: "",
++			line: message.line ?? 0,
++			column: message.column ?? 0,
++			category: VUE_RULE_CATEGORY_MAP[rule] ?? CATEGORIES.OTHER
++		};
++	}));
+ };
+ 
+ //#endregion
+@@ -810,7 +748,8 @@ const runCustomRules = async (rootDirectory, projectInfo, includePaths) => {
+ 		let content;
+ 		try {
+ 			content = fs.readFileSync(filePath, "utf-8");
+-		} catch {
++		} catch (error) {
++			if (includePaths) throw error;
+ 			continue;
+ 		}
+ 		const script = extractScriptBlock(content);
+diff --git a/dist/index.mjs b/dist/index.mjs
+index c6c7fdc2215e05cd5049479c6222733d5d779dbb..e7c5ab09c1800575a0674ee1a3aabc0cd2c26539 100755
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -38,18 +38,9 @@ const diagnose = async (directory, options = {}) => {
+ 	const effectiveDeadCode = options.deadCode ?? userConfig?.deadCode ?? true;
+ 	if (!projectInfo.vueVersion) throw new Error("No Vue dependency found in package.json. Make sure you are running vue-doctor from a Vue project root.");
+ 	const emptyDiagnostics = [];
+-	const oxlintPromise = effectiveLint ? runOxlint(resolvedDirectory, projectInfo.hasTypeScript, projectInfo.framework, isDiffMode ? includePaths : void 0).catch((error) => {
+-		console.error("Oxlint failed:", error);
+-		return emptyDiagnostics;
+-	}) : Promise.resolve(emptyDiagnostics);
+-	const eslintVuePromise = effectiveLint ? runEslintVue(resolvedDirectory, isDiffMode ? includePaths : void 0).catch((error) => {
+-		console.error("ESLint Vue failed:", error);
+-		return emptyDiagnostics;
+-	}) : Promise.resolve(emptyDiagnostics);
+-	const customRulesPromise = effectiveLint ? runCustomRules(resolvedDirectory, projectInfo, isDiffMode ? includePaths : void 0).catch((error) => {
+-		console.error("Custom rules failed:", error);
+-		return emptyDiagnostics;
+-	}) : Promise.resolve(emptyDiagnostics);
++	const oxlintPromise = effectiveLint ? runOxlint(resolvedDirectory, projectInfo.hasTypeScript, projectInfo.framework, isDiffMode ? includePaths : void 0) : Promise.resolve(emptyDiagnostics);
++	const eslintVuePromise = effectiveLint ? runEslintVue(resolvedDirectory, isDiffMode ? includePaths : void 0) : Promise.resolve(emptyDiagnostics);
++	const customRulesPromise = effectiveLint ? runCustomRules(resolvedDirectory, projectInfo, isDiffMode ? includePaths : void 0) : Promise.resolve(emptyDiagnostics);
+ 	const knipPromise = effectiveDeadCode && !isDiffMode ? runKnip(resolvedDirectory).catch((error) => {
+ 		console.error("Dead code analysis failed:", error);
+ 		return emptyDiagnostics;

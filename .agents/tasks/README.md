@@ -40,6 +40,7 @@ Read [`../AGENTS.md`](../AGENTS.md) first. Create or resume one task record per 
 | TASK-PORTFOLIO-TYPECHECK | [portfolio-typecheck.task.md](portfolio-typecheck.task.md) | done | Validate TypeScript projects and Vue components and measure both checks |
 | TASK-PORTFOLIO-VUE-TSGO | [portfolio-vue-tsgo.task.md](portfolio-vue-tsgo.task.md) | done | Check Vue components with the TypeScript 7 engine |
 | TASK-PORTFOLIO-SONARJS-CI | [portfolio-sonarjs-ci.task.md](portfolio-sonarjs-ci.task.md) | done | Check changed JS, TS, and Vue files on pull requests |
+| TASK-PORTFOLIO-VUE-DOCTOR-CI | [portfolio-vue-doctor-ci.task.md](portfolio-vue-doctor-ci.task.md) | done | Run Vue Doctor on changed source files in pull requests |
 | TASK-PORTFOLIO-NODE24 | [portfolio-node24.task.md](portfolio-node24.task.md) | done | Pin Node.js 24 for development and CI |
 | TASK-PORTFOLIO-DEPENDENCY-UPGRADE | [portfolio-dependency-upgrade.task.md](portfolio-dependency-upgrade.task.md) | in-progress | Upgrade dependencies under the 48-hour pnpm policy |
 
