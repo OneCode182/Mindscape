@@ -40,8 +40,9 @@ You can see a live demo at [canvas.hrcd.fr](https://canvas.hrcd.fr/).
 git clone git@github.com:HugoRCD/canvas.git
 ```
 
-2. Install dependencies
+2. Install the Node.js version in `.nvmrc` with nvm, then install dependencies.
 ```bash
+nvm install
 pnpm install
 ```
 
