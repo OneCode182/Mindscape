@@ -1,10 +1,11 @@
 <script setup lang="ts">
-useScriptPlausibleAnalytics({
-	domain: 'canvas.hrcd.fr',
-	scriptInput: {
+useScript(
+	{
 		src: 'https://analytics.hrcd.fr/js/script.js',
+		'data-domain': 'canvas.hrcd.fr',
 	},
-});
+	{ bundle: false },
+);
 
 type MetaPage = {
 	title?: string;
@@ -13,7 +14,7 @@ type MetaPage = {
 	summary?: string;
 };
 
-const { page, isWriting } = defineProps<{
+const props = defineProps<{
 	page: MetaPage;
 	isWriting: boolean;
 }>();
@@ -22,36 +23,43 @@ const route = useRoute();
 const { link, seo, profile } = useAppConfig();
 
 const pageSEO = computed(() => ({
-	title: isWriting
-		? page.title || page.name
-		: page.title || page.name || seo.title,
-	description: isWriting
-		? page.description || page.summary
-		: page.description || page.summary || seo.description,
+	title: props.isWriting
+		? props.page.title || props.page.name
+		: props.page.title || props.page.name || seo.title,
+	description: props.isWriting
+		? props.page.description || props.page.summary
+		: props.page.description || props.page.summary || seo.description,
 }));
 
 const getTitleTemplate = (title: string | undefined) => {
 	if (route.path === '/') return title || `${seo.title}`;
-	if (isWriting) return title;
+	if (props.isWriting) return title ?? null;
 	return `${title} | ${seo.title}`;
 };
 
 useSeoMeta({
 	ogSiteName: seo.title,
-	ogTitle: pageSEO.value.title,
-	ogDescription: pageSEO.value.description,
-	ogType: isWriting ? 'article' : 'website',
+	ogTitle: () => pageSEO.value.title,
+	ogDescription: () => pageSEO.value.description,
+	ogType: () => (props.isWriting ? 'article' : 'website'),
 	ogUrl: seo.url,
 	author: profile.name,
-	title: pageSEO.value.title,
-	description: pageSEO.value.description,
-	twitterTitle: pageSEO.value.title,
-	twitterDescription: pageSEO.value.description,
+	title: () => pageSEO.value.title,
+	description: () => pageSEO.value.description,
+	twitterTitle: () => pageSEO.value.title,
+	twitterDescription: () => pageSEO.value.description,
 	twitterCard: 'summary_large_image',
+	ogImage: 'https://canvas.hrcd.fr/og.png',
+	ogImageType: 'image/png',
+	ogImageWidth: 1200,
+	ogImageHeight: 630,
+	ogImageAlt: 'Home image',
+	twitterImage: 'https://canvas.hrcd.fr/og.png',
+	twitterImageAlt: 'Home image',
 });
 
 useHead({
-	title: pageSEO.value.title,
+	title: () => pageSEO.value.title,
 	titleTemplate: getTitleTemplate,
 	meta: [
 		{ name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
@@ -60,13 +68,6 @@ useHead({
 		{ name: 'color-scheme', content: 'light dark' },
 	],
 	link,
-});
-
-defineOgImage({
-	url: 'https://canvas.hrcd.fr/og.png',
-	width: 1200,
-	height: 630,
-	alt: 'Home image',
 });
 </script>
 

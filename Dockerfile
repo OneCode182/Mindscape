@@ -10,7 +10,7 @@ COPY . .
 RUN npm install -g corepack@latest
 RUN corepack enable
 
-RUN pnpm install --frozen-lockfile --prod
+RUN pnpm install --frozen-lockfile
 
 RUN pnpm run build
 

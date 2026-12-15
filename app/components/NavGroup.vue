@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { navContextKey } from '~/types/component-contexts';
+
 const props = defineProps({
 	as: {
 		type: String,
@@ -30,7 +32,7 @@ let previousSize = -1;
 let previousPosition = 0;
 let animated = true;
 
-function handleFluidMove(targetSize, targetPosition) {
+function handleFluidMove(targetSize: number, targetPosition: number) {
 	if (!animated) {
 		return;
 	}
@@ -42,33 +44,31 @@ function handleFluidMove(targetSize, targetPosition) {
 		activeItem.position = targetPosition;
 
 		animated = true;
-	} else {
-		if (targetPosition > previousPosition) {
-			activeItem.size = targetSize + targetPosition - previousPosition;
+	} else if (targetPosition > previousPosition) {
+		activeItem.size = targetSize + targetPosition - previousPosition;
 
-			setTimeout(() => {
-				activeItem.size = targetSize;
-				activeItem.position = targetPosition;
-
-				animated = true;
-			}, props.duration);
-		} else {
+		setTimeout(() => {
+			activeItem.size = targetSize;
 			activeItem.position = targetPosition;
-			activeItem.size = previousSize + previousPosition - activeItem.position;
 
-			setTimeout(() => {
-				activeItem.size = targetSize;
+			animated = true;
+		}, props.duration);
+	} else {
+		activeItem.position = targetPosition;
+		activeItem.size = previousSize + previousPosition - activeItem.position;
 
-				animated = true;
-			}, props.duration);
-		}
+		setTimeout(() => {
+			activeItem.size = targetSize;
+
+			animated = true;
+		}, props.duration);
 	}
 
 	previousSize = targetSize;
 	previousPosition = targetPosition;
 }
 
-function setActiveItem(index, size, position) {
+function setActiveItem(index: number, size: number, position: number) {
 	activeItem.index = index;
 
 	if (props.fluid) {
@@ -87,7 +87,7 @@ function setMounted() {
 	isMounted.value = true;
 }
 
-provide('nav-context', {
+provide(navContextKey, {
 	setActiveItem,
 	activeItem,
 	isReady,

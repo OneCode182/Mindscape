@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+defineOptions({ name: 'LayoutNavbar' });
+
 defineProps({
 	isText: {
 		type: Boolean,
@@ -6,11 +8,9 @@ defineProps({
 	},
 });
 
-const _navigation = getNavigation('home') as Record<string, Navigation>;
-
 const route = useRoute();
 const localePath = useLocalePath();
-const navigation = _navigation;
+const navigation = getNavigation('home');
 const { activeKey, handleClick, handlePointerDown } = useTouchHoverNavigation();
 </script>
 

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { navContextKey, navPeersKey } from '~/types/component-contexts';
+
 const props = defineProps({
 	as: {
 		type: String,
@@ -10,52 +12,48 @@ const props = defineProps({
 	},
 });
 
-const container = ref();
-
-const context = inject('nav-context');
-
-// current element index
-const peers = inject('peers');
-const index = computed(() => {
-	return peers?.value ? peers.value.indexOf(container.value) : -1;
-});
-
-// active item indicator
-const isActive = computed(() => {
-	return context.activeItem.index === index.value;
-});
+const container = ref<HTMLElement | null>(null);
+const context = inject(navContextKey);
+const peers = inject(navPeersKey);
+const index = computed(() =>
+	peers && container.value ? peers.value.indexOf(container.value) : -1,
+);
+const isActive = computed(() => context?.activeItem.index === index.value);
 
 watch(index, () => {
-	// set default element as active
 	if (props.active) {
 		setActive();
 	}
 
-	if (index.value === peers.value.length - 1) {
-		context.setMounted();
+	if (peers && index.value === peers.value.length - 1) {
+		context?.setMounted();
 	}
 });
 
-watch(context.isMounted, () => {
-	// set first element as active
-	if (context.activeItem.index === -1 && index.value === 0) {
-		setActive();
-	}
-});
+watch(
+	() => context?.isMounted.value,
+	() => {
+		if (context?.activeItem.index === -1 && index.value === 0) {
+			setActive();
+		}
+	},
+);
 
-//
 function setActive() {
+	const element = container.value;
+	if (!context || !element) return;
+
 	if (context.isVertical) {
 		context.setActiveItem(
 			index.value,
-			container.value.getBoundingClientRect().height,
-			container.value.offsetTop,
+			element.getBoundingClientRect().height,
+			element.offsetTop,
 		);
 	} else {
 		context.setActiveItem(
 			index.value,
-			container.value.getBoundingClientRect().width,
-			container.value.offsetLeft,
+			element.getBoundingClientRect().width,
+			element.offsetLeft,
 		);
 	}
 }

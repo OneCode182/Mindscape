@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue';
+import { gridContextKey } from '~/types/component-contexts';
 
 const props = defineProps({
 	size: {
@@ -18,7 +19,7 @@ const props = defineProps({
 
 const id = useId();
 
-provide('grid-context', props);
+provide(gridContextKey, props);
 </script>
 
 <template>

@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 
-const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repositoryRoot = resolve(import.meta.dirname, '..');
 
 const readSource = (relativePath) =>
 	readFileSync(resolve(repositoryRoot, relativePath), 'utf8');
@@ -15,18 +14,21 @@ test('keeps Spanish at root and English under /en', () => {
 	const pageSource = readSource('app/pages/[...slug].vue');
 	const articleSource = readSource('app/pages/articles/[...slug].vue');
 
-	assert.match(nuxtSource, /strategy: 'prefix_except_default'/);
-	assert.match(nuxtSource, /routes: \['\/', '\/en'\]/);
+	assert.match(nuxtSource, /strategy: 'prefix_except_default'/u);
+	const prerenderRoutes = nuxtSource.match(/routes: \[([^\]]+)\]/u)?.[1];
+	assert.ok(prerenderRoutes);
+	assert.match(prerenderRoutes, /'\/'/u);
+	assert.match(prerenderRoutes, /'\/en'/u);
 	assert.match(
 		nuxtSource,
-		/prerender: process\.env\.NODE_ENV === 'production'/,
+		/prerender: process\.env\.NODE_ENV === 'production'/u,
 	);
-	assert.match(contentSource, /content_es:[\s\S]*?prefix: ''/);
-	assert.match(contentSource, /articles_es:[\s\S]*?prefix: '\/articles'/);
-	assert.match(pageSource, /const path = computed\(\(\) => route\.path\)/);
-	assert.match(articleSource, /const path = computed\(\(\) => route\.path\)/);
-	assert.doesNotMatch(pageSource, /joinURL\(locale\.value/);
-	assert.doesNotMatch(articleSource, /joinURL\(locale\.value/);
+	assert.match(contentSource, /content_es:[\s\S]*?prefix: ''/u);
+	assert.match(contentSource, /articles_es:[\s\S]*?prefix: '\/articles'/u);
+	assert.match(pageSource, /const path = computed\(\(\) => route\.path\)/u);
+	assert.match(articleSource, /const path = computed\(\(\) => route\.path\)/u);
+	assert.doesNotMatch(pageSource, /joinURL\(locale\.value/u);
+	assert.doesNotMatch(articleSource, /joinURL\(locale\.value/u);
 });
 
 test('redirects legacy Spanish URLs to unprefixed routes', () => {
@@ -35,22 +37,22 @@ test('redirects legacy Spanish URLs to unprefixed routes', () => {
 	assert.equal(existsSync(resolve(repositoryRoot, middlewarePath)), true);
 	const middlewareSource = readSource(middlewarePath);
 
-	assert.match(middlewareSource, /defineNuxtRouteMiddleware/);
-	assert.match(middlewareSource, /\/es/);
-	assert.match(middlewareSource, /redirectCode: 301/);
-	assert.match(middlewareSource, /fullPath/);
+	assert.match(middlewareSource, /defineNuxtRouteMiddleware/u);
+	assert.match(middlewareSource, /\/es/u);
+	assert.match(middlewareSource, /redirectCode: 301/u);
+	assert.match(middlewareSource, /fullPath/u);
 });
 
 test('shows Vercel Deploy only on local hosts using the Mindscape main branch', () => {
 	const ctaSource = readSource('app/components/home/CTA.vue');
 	const readmeSource = readSource('README.md');
 
-	assert.match(ctaSource, /useRequestURL\(\)/);
-	assert.match(ctaSource, /localhost/);
-	assert.match(ctaSource, /v-if="isLocalEnvironment"/);
-	assert.match(ctaSource, /OneCode182%2FMindscape%2Ftree%2Fmain/);
-	assert.doesNotMatch(ctaSource, /HugoRCD%2Fcanvas/);
-	assert.match(readmeSource, /OneCode182%2FMindscape%2Ftree%2Fmain/);
+	assert.match(ctaSource, /useRequestURL\(\)/u);
+	assert.match(ctaSource, /localhost/u);
+	assert.match(ctaSource, /v-if="isLocalEnvironment"/u);
+	assert.match(ctaSource, /OneCode182%2FMindscape%2Ftree%2Fmain/u);
+	assert.doesNotMatch(ctaSource, /HugoRCD%2Fcanvas/u);
+	assert.match(readmeSource, /OneCode182%2FMindscape%2Ftree%2Fmain/u);
 });
 
 test('delays touch navigation while preserving desktop navigation', () => {
@@ -60,13 +62,13 @@ test('delays touch navigation while preserving desktop navigation', () => {
 	assert.equal(existsSync(resolve(repositoryRoot, composablePath)), true);
 	assert.match(
 		composableSource,
-		/useMediaQuery\('\(hover: none\), \(pointer: coarse\)'\)/,
+		/useMediaQuery\('\(hover: none\), \(pointer: coarse\)'\)/u,
 	);
-	assert.match(composableSource, /options\.delay \?\? 1000/);
-	assert.match(composableSource, /event\.preventDefault\(\)/);
-	assert.match(composableSource, /router\.push/);
-	assert.match(composableSource, /window\.location\.assign/);
-	assert.match(composableSource, /onBeforeUnmount/);
+	assert.match(composableSource, /options\.delay \?\? 1000/u);
+	assert.match(composableSource, /event\.preventDefault\(\)/u);
+	assert.match(composableSource, /router\.push/u);
+	assert.match(composableSource, /window\.location\.assign/u);
+	assert.match(composableSource, /onBeforeUnmount/u);
 });
 
 test('wires touch hover navigation into interactive portfolio targets', () => {
@@ -81,7 +83,7 @@ test('wires touch hover navigation into interactive portfolio targets', () => {
 		'app/pages/articles/[...slug].vue',
 	]) {
 		const source = readSource(file);
-		assert.match(source, /useTouchHoverNavigation/);
-		assert.match(source, /handleClick/);
+		assert.match(source, /useTouchHoverNavigation/u);
+		assert.match(source, /handleClick/u);
 	}
 });

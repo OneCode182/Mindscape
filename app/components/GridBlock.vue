@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gridContextKey } from '~/types/component-contexts';
+
 defineProps({
 	row: {
 		type: Number,
@@ -10,11 +12,12 @@ defineProps({
 	},
 });
 
-const grid = inject('grid-context');
+const grid = inject(gridContextKey);
 </script>
 
 <template>
   <rect
+    v-if="grid"
     stroke-width="0"
     :width="grid.size - 1"
     :height="grid.size - 1"

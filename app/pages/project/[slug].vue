@@ -2,6 +2,8 @@
 import type { Collections } from '@nuxt/content';
 import type { Project } from '~/types/project';
 
+defineOptions({ name: 'ProjectDetailPage' });
+
 const route = useRoute();
 const { locale, localeProperties, t } = useI18n();
 const { activeKey, handleClick, handlePointerDown } = useTouchHoverNavigation();
@@ -47,10 +49,6 @@ defineShortcuts({
 		handler: copyProjectLink,
 	},
 });
-
-defineOgImage({
-	url: project.value.image ?? '/og.png',
-});
 </script>
 
 <template>
@@ -89,7 +87,10 @@ defineOgImage({
           <p v-if="project.organization">
             {{ project.organization }}
           </p>
-          <p v-if="project.organization" class="hidden sm:block">
+          <p
+            v-if="project.organization"
+            class="hidden sm:block"
+          >
             |
           </p>
           <p>{{ project.date || project.release }}</p>

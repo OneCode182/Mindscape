@@ -13,11 +13,17 @@ export default defineNuxtConfig({
 			const publicDir = nuxt.options.dir.public;
 			const publicAssets = nuxt.options.nitro.publicAssets ?? [];
 
-			if (!publicAssets.some((asset) => asset.dir === publicDir)) {
+			if (!publicAssets.some((asset) => asset?.dir === publicDir)) {
 				nuxt.options.nitro.publicAssets = [{ dir: publicDir }, ...publicAssets];
 			}
 		},
 	],
+
+	typescript: {
+		nodeTsConfig: {
+			include: ['../content.config.ts'],
+		},
+	},
 
 	imports: {
 		presets: [
@@ -33,6 +39,10 @@ export default defineNuxtConfig({
 	},
 
 	css: ['~/assets/style/main.css'],
+
+	ui: {
+		fonts: false,
+	},
 
 	site: {
 		url: 'https://canvas.hrcd.fr',
@@ -86,7 +96,13 @@ export default defineNuxtConfig({
 		prerender: {
 			autoSubfolderIndex: false,
 			crawlLinks: true,
-			routes: ['/', '/en'],
+			routes: [
+				'/',
+				'/en',
+				'/sitemap_index.xml',
+				'/__sitemap__/es-ES.xml',
+				'/__sitemap__/en-US.xml',
+			],
 		},
 	},
 
@@ -147,6 +163,9 @@ export default defineNuxtConfig({
 			],
 		},
 	},
+
+	aiReady: false,
+	skewProtection: false,
 
 	ogImage: {
 		zeroRuntime: true,
