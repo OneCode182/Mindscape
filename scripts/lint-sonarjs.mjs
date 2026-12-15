@@ -34,7 +34,7 @@ const files = git(
 	.split('\0')
 	.filter(
 		(file) =>
-			/\.(?:vue|[cm]?[jt]s|[jt]sx)$/.test(file) &&
+			/\.(?:vue|[cm]?[jt]s|[jt]sx)$/u.test(file) &&
 			lstatSync(file, { throwIfNoEntry: false })?.isFile(),
 	);
 
