@@ -12,6 +12,7 @@ allowBuilds:
 minimumReleaseAge: 2880
 
 minimumReleaseAgeExclude:
+  - 'vite@8.4.4'
   # Nuxt
   - '@nuxt/*'
   - '@nuxtjs/*'
@@ -21,3 +22,12 @@ minimumReleaseAgeExclude:
   - '@vercel/*'
   - '@ai-sdk/*'
   - 'ai'
+
+overrides:
+  vite: 8.4.4
+  'vue-tsc@3.4.1>typescript:peer': '-'
+
+packageExtensions:
+  'vue-tsc@3.4.1':
+    dependencies:
+      typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2

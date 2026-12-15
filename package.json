@@ -2,6 +2,7 @@
 	"name": "canvas-template",
 	"author": "HugoRCD",
 	"private": true,
+	"type": "module",
 	"license": "Apache-2.0",
 	"scripts": {
 		"automd": "automd",
@@ -14,7 +15,9 @@
 		"postinstall": "nuxt prepare",
 		"format": "pnpm exec biome format --write .",
 		"format:check": "pnpm exec biome format .",
-		"type-check": "pnpm exec tsc --noEmit",
+		"type-check": "nuxt prepare && pnpm run type-check:ts && pnpm run type-check:vue",
+		"type-check:ts": "tsc --build --noEmit",
+		"type-check:vue": "vue-tsc --noEmit -p .nuxt/tsconfig.app.json --incremental --tsBuildInfoFile .nuxt/cache/typecheck/vue-app-tsgo.tsbuildinfo",
 		"typecheck": "pnpm run type-check",
 		"lint:biome": "pnpm exec biome check .",
 		"lint:biome:fix": "pnpm exec biome check --write .",
@@ -27,7 +30,7 @@
 		"lint:fix:eslint": "pnpm exec eslint . --fix",
 		"check": "pnpm run lint"
 	},
-	"packageManager": "pnpm@11.20.0",
+	"packageManager": "pnpm@12.29.0",
 	"dependencies": {
 		"@nuxt/content": "^3.15.2",
 		"@nuxt/devtools": "3.4.1",
@@ -40,7 +43,7 @@
 		"@vueuse/nuxt": "14.4.0",
 		"better-sqlite3": "^12.11.1",
 		"motion-v": "2.3.0",
-		"nuxt": "4.5.1",
+		"nuxt": "4.7.1",
 		"nuxt-studio": "1.7.0",
 		"resend": "6.18.1",
 		"sitemap": "9.0.1",
@@ -55,6 +58,7 @@
 		"automd": "0.4.3",
 		"eslint": "9.39.5",
 		"eslint-plugin-sonarjs": "4.2.0",
-		"typescript": "npm:@typescript/typescript6@^6.0.2"
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"vue-tsc": "3.4.1"
 	}
 }
