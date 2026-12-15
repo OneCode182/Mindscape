@@ -40,6 +40,10 @@ export default defineNuxtConfig({
 
 	css: ['~/assets/style/main.css'],
 
+	ui: {
+		fonts: false,
+	},
+
 	site: {
 		url: 'https://canvas.hrcd.fr',
 		defaultLocale: 'es',
@@ -92,7 +96,13 @@ export default defineNuxtConfig({
 		prerender: {
 			autoSubfolderIndex: false,
 			crawlLinks: true,
-			routes: ['/', '/en'],
+			routes: [
+				'/',
+				'/en',
+				'/sitemap_index.xml',
+				'/__sitemap__/es-ES.xml',
+				'/__sitemap__/en-US.xml',
+			],
 		},
 	},
 
@@ -153,6 +163,9 @@ export default defineNuxtConfig({
 			],
 		},
 	},
+
+	aiReady: false,
+	skewProtection: false,
 
 	ogImage: {
 		zeroRuntime: true,

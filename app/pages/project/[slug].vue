@@ -47,10 +47,6 @@ defineShortcuts({
 		handler: copyProjectLink,
 	},
 });
-
-defineOgImage({
-	url: project.value.image ?? '/og.png',
-});
 </script>
 
 <template>

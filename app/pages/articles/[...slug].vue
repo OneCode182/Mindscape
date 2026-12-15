@@ -37,10 +37,6 @@ defineShortcuts({
 		},
 	},
 });
-
-defineOgImage({
-	url: page.value.image,
-});
 </script>
 
 <template>

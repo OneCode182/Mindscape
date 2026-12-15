@@ -16,7 +16,10 @@ test('keeps Spanish at root and English under /en', () => {
 	const articleSource = readSource('app/pages/articles/[...slug].vue');
 
 	assert.match(nuxtSource, /strategy: 'prefix_except_default'/);
-	assert.match(nuxtSource, /routes: \['\/', '\/en'\]/);
+	const prerenderRoutes = nuxtSource.match(/routes: \[([^\]]+)\]/)?.[1];
+	assert.ok(prerenderRoutes);
+	assert.match(prerenderRoutes, /'\/'/);
+	assert.match(prerenderRoutes, /'\/en'/);
 	assert.match(
 		nuxtSource,
 		/prerender: process\.env\.NODE_ENV === 'production'/,

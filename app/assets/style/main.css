@@ -1,11 +1,14 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/newsreader/wght-italic.css";
 
 @import "./animation.css";
 
 @theme {
-	--font-newsreader: "Newsreader", serif;
-	--font-geist: "Geist", sans-serif;
+	--font-newsreader: "Newsreader Variable", serif;
+	--font-geist: "Geist Variable", sans-serif;
 
 	--color-main: var(--ui-bg);
 	--color-secondary: var(--color-secondary);

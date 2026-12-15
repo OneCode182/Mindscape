@@ -1,10 +1,11 @@
 <script setup lang="ts">
-useScriptPlausibleAnalytics({
-	domain: 'canvas.hrcd.fr',
-	scriptInput: {
+useScript(
+	{
 		src: 'https://analytics.hrcd.fr/js/script.js',
+		'data-domain': 'canvas.hrcd.fr',
 	},
-});
+	{ bundle: false },
+);
 
 type MetaPage = {
 	title?: string;
@@ -48,6 +49,13 @@ useSeoMeta({
 	twitterTitle: pageSEO.value.title,
 	twitterDescription: pageSEO.value.description,
 	twitterCard: 'summary_large_image',
+	ogImage: 'https://canvas.hrcd.fr/og.png',
+	ogImageType: 'image/png',
+	ogImageWidth: 1200,
+	ogImageHeight: 630,
+	ogImageAlt: 'Home image',
+	twitterImage: 'https://canvas.hrcd.fr/og.png',
+	twitterImageAlt: 'Home image',
 });
 
 useHead({
@@ -60,13 +68,6 @@ useHead({
 		{ name: 'color-scheme', content: 'light dark' },
 	],
 	link,
-});
-
-defineOgImage({
-	url: 'https://canvas.hrcd.fr/og.png',
-	width: 1200,
-	height: 630,
-	alt: 'Home image',
 });
 </script>
 
