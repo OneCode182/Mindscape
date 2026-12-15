@@ -1,26 +1,10 @@
 <script setup lang="ts">
+import { en, es } from '@nuxt/ui/locale';
+
 const { locale } = useI18n();
-
-const uiLocales = {
-	es: {
-		name: 'Español',
-		code: 'es',
-		dir: 'ltr',
-		messages: {},
-	},
-	en: {
-		name: 'English',
-		code: 'en',
-		dir: 'ltr',
-		messages: {},
-	},
-} as const;
-
-const appLocale = computed(() => {
-	const current =
-		typeof locale.value === 'string' ? locale.value.split('-')[0] : 'es';
-	return uiLocales[current as keyof typeof uiLocales] || uiLocales.es;
-});
+const appLocale = computed(() =>
+	locale.value.split('-')[0] === 'en' ? en : es,
+);
 </script>
 
 <template>

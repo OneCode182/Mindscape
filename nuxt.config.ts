@@ -13,11 +13,17 @@ export default defineNuxtConfig({
 			const publicDir = nuxt.options.dir.public;
 			const publicAssets = nuxt.options.nitro.publicAssets ?? [];
 
-			if (!publicAssets.some((asset) => asset.dir === publicDir)) {
+			if (!publicAssets.some((asset) => asset?.dir === publicDir)) {
 				nuxt.options.nitro.publicAssets = [{ dir: publicDir }, ...publicAssets];
 			}
 		},
 	],
+
+	typescript: {
+		nodeTsConfig: {
+			include: ['../content.config.ts'],
+		},
+	},
 
 	imports: {
 		presets: [

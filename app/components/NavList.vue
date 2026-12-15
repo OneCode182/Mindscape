@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { navPeersKey } from '~/types/component-contexts';
+
 defineProps({
 	as: {
 		type: String,
@@ -6,15 +8,15 @@ defineProps({
 	},
 });
 
-const container = ref();
+const container = ref<HTMLElement | null>(null);
 
-const children = ref([]);
+const children = ref<Element[]>([]);
 
 onMounted(() => {
-	children.value = Array.from(container.value.children);
+	if (container.value) children.value = Array.from(container.value.children);
 });
 
-provide('peers', children);
+provide(navPeersKey, children);
 </script>
 
 <template>

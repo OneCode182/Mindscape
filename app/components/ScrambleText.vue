@@ -36,7 +36,7 @@ const syncSourceText = () => {
 const randomCharacter = () => {
 	const randomValues = new Uint32Array(1);
 	globalThis.crypto.getRandomValues(randomValues);
-	return charset[randomValues[0] % charset.length];
+	return charset.charAt((randomValues[0] ?? 0) % charset.length);
 };
 
 const isScrambleable = (character: string) =>

@@ -1,8 +1,7 @@
-import { defineCollection, z } from '@nuxt/content';
+import { type Collection, defineCollection, z } from '@nuxt/content';
 
-type SeoCollectionInput = {
-	type: 'page' | 'data';
-	schema?: z.ZodObject;
+type SeoCollectionInput = Collection<unknown> & {
+	schema?: { shape: ReturnType<typeof z.object>['shape'] };
 };
 
 function asSeoCollection(collection: SeoCollectionInput) {

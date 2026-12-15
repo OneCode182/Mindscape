@@ -60,29 +60,29 @@ export default defineAppConfig({
 	},
 	link: [
 		{
-			rel: 'icon',
+			rel: 'icon' as const,
 			type: 'image/x-icon',
 			href: '/favicon.ico',
 		},
 		{
-			rel: 'apple-touch-icon',
+			rel: 'apple-touch-icon' as const,
 			sizes: '180x180',
 			href: '/apple-touch-icon.png',
 		},
 		{
-			rel: 'icon',
+			rel: 'icon' as const,
 			type: 'image/png',
 			sizes: '32x32',
 			href: '/favicon-32x32.png',
 		},
 		{
-			rel: 'icon',
+			rel: 'icon' as const,
 			type: 'image/png',
 			sizes: '16x16',
 			href: '/favicon-16x16.png',
 		},
 		{
-			rel: 'manifest',
+			rel: 'manifest' as const,
 			href: '/site.webmanifest',
 		},
 	],
